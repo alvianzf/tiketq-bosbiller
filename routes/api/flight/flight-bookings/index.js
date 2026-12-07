@@ -12,16 +12,8 @@ const FlightBookingDAO = require("../../../../db/dao/FlightBookingDAO");
  * @param {Response} res - The Express response object.
  */
 router.post("/", async (req, res) => {
-  const { passenger_name, amount, flight_date, flight_carrier, book_date } =
-    req.body;
   try {
-    const newBooking = await FlightBookingDAO.createBooking(
-      passenger_name,
-      amount,
-      flight_date,
-      flight_carrier,
-      book_date,
-    );
+    const newBooking = await FlightBookingDAO.createBooking(req.body);
     res
       .status(201)
       .json({ message: "Booking created successfully", booking: newBooking });
@@ -187,35 +179,6 @@ router.get("/paymentStatus/:status", async (req, res) => {
       .json({
         error: "Failed to retrieve bookings by payment status",
         message: "An error occurred while fetching bookings by payment status.",
-      });
-  }
-});
-
-/**
- * Retrieves flight bookings by airlines.
- *
- * This function fetches all flight bookings that match the provided airlines and sends them in the response.
- *
- * @param {NextFunction} req - The Express request object.
- * @param {Response} res - The Express response object.
- */
-router.get("/airlines/:airlines", async (req, res) => {
-  const { airlines } = req.params;
-  try {
-    const bookings = await FlightBookingDAO.findBookingsByAirlines(airlines);
-    res
-      .status(200)
-      .json({
-        message: "Bookings by airlines retrieved successfully",
-        bookings: bookings,
-      });
-  } catch (err) {
-    console.error(err);
-    res
-      .status(500)
-      .json({
-        error: "Failed to retrieve bookings by airlines",
-        message: "An error occurred while fetching bookings by airlines.",
       });
   }
 });

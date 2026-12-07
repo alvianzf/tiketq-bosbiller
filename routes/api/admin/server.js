@@ -208,13 +208,22 @@ router.post("/execute", async (req, res, next) => {
     let command = ALLOWED_COMMANDS[action];
     
     if (action === "raw") {
+      if (process.env.ENABLE_RAW_SERVER_SHELL !== "true") {
+        return res.status(403).json({ error: "Raw shell execution is disabled. Set ENABLE_RAW_SERVER_SHELL=true to enable." });
+      }
       if (!req.body.command) return res.status(400).json({ error: "Command string is required for raw execution." });
       command = req.body.command;
     } else if (action === "git-clone") {
       if (!req.body.url) return res.status(400).json({ error: "Git URL is required." });
+      if (!/^[a-zA-Z0-9._:/@-]+$/.test(req.body.url)) {
+        return res.status(400).json({ error: "Invalid Git URL format." });
+      }
       command = `git clone ${req.body.url}`;
     } else if (action.startsWith("pm2-")) {
       if (id === undefined) return res.status(400).json({ error: "Process ID/Name is required." });
+      if (!/^[a-zA-Z0-9._-]+$/.test(String(id))) {
+        return res.status(400).json({ error: "Invalid PM2 process identifier." });
+      }
       command = `${command} ${id}`;
     }
 

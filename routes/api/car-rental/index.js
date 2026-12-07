@@ -4,6 +4,8 @@ const path = require("path");
 const fs = require("fs");
 const router = express.Router();
 const CarDAO = require("../../../db/dao/CarDAO");
+const authMiddleware = require("../../../middleware/authMiddleware");
+const adminMiddleware = require("../../../middleware/adminMiddleware");
 
 // ── File Upload Setup ─────────────────────────────────────────────────────────
 const makeUploadDir = (dir) => {
@@ -88,7 +90,7 @@ router.get("/cars/:id", async (req, res, next) => {
 });
 
 // POST /api/car-rental/cars  — create car (JSON body)
-router.post("/cars", async (req, res, next) => {
+router.post("/cars", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const {
       name,
@@ -122,7 +124,7 @@ router.post("/cars", async (req, res, next) => {
 });
 
 // PUT /api/car-rental/cars/:id  — partial update
-router.put("/cars/:id", async (req, res, next) => {
+router.put("/cars/:id", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const car = await CarDAO.updateCar(req.params.id, req.body);
     res.json({ message: "Car updated successfully", data: car });
@@ -132,7 +134,7 @@ router.put("/cars/:id", async (req, res, next) => {
 });
 
 // DELETE /api/car-rental/cars/:id
-router.delete("/cars/:id", async (req, res, next) => {
+router.delete("/cars/:id", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const carId = req.params.id;
     // Get all photos associated before deletion
@@ -178,6 +180,8 @@ router.get("/cars/:id/photos", async (req, res, next) => {
 // POST /api/car-rental/cars/:id/photos  — upload 1–10 photos
 router.post(
   "/cars/:id/photos",
+  authMiddleware,
+  adminMiddleware,
   uploadCarPhotos.array("photos", 10),
   async (req, res, next) => {
     try {
@@ -211,7 +215,7 @@ router.post(
 );
 
 // DELETE /api/car-rental/photos/:photoId
-router.delete("/photos/:photoId", async (req, res, next) => {
+router.delete("/photos/:photoId", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     console.log(`[DELETE] Single photo request: ${req.params.photoId}`);
     const photo = await CarDAO.deletePhoto(req.params.photoId);
@@ -234,7 +238,7 @@ router.delete("/photos/:photoId", async (req, res, next) => {
 });
 
 // POST /api/car-rental/photos/bulk-delete
-router.post("/photos/bulk-delete", async (req, res, next) => {
+router.post("/photos/bulk-delete", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const { ids } = req.body;
     console.log(`[POST_BULK_DELETE] IDs received:`, ids);
@@ -346,7 +350,7 @@ router.post(
 );
 
 // GET /api/car-rental/rent  — admin: list all requests
-router.get("/rent", async (req, res, next) => {
+router.get("/rent", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const requests = await CarDAO.getAllRentalRequests();
     res.json({ status: 200, data: requests });
@@ -356,7 +360,7 @@ router.get("/rent", async (req, res, next) => {
 });
 
 // PATCH /api/car-rental/rent/:id/status
-router.patch("/rent/:id/status", async (req, res, next) => {
+router.patch("/rent/:id/status", authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const { status } = req.body;
     if (!status)
